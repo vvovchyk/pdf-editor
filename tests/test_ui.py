@@ -101,6 +101,12 @@ def test_header_navigation_uses_the_shared_compact_links():
     ]
 
 
+def test_editor_links_to_pdf_cleaning_guide():
+    response = app_module.app.test_client().get("/")
+    assert response.status_code == 200
+    assert b'href="https://sackofhacks.com/blog/clean-up-scanned-pdf/"' in response.data
+
+
 def test_area_selection_is_visible_and_can_be_cleared(browser, app_url):
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     load_pdf(page, app_url)

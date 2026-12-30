@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://sackofhacks.com/static/site.css?v=18">
     <link rel="stylesheet" href="{{ url_for('static', filename='pdf_tools/style.css') }}">
     {% for language in ('de', 'es', 'fr', 'it', 'pl', 'nb', 'uk') %}
-    <script src="https://sackofhacks.com/static/{{ language }}.js?v=11" defer></script>
+    <script src="https://sackofhacks.com/static/{{ language }}.js?v=12" defer></script>
     {% endfor %}
     <script src="https://sackofhacks.com/static/i18n.js?v=9" defer></script>
     {% block scripts %}{% endblock %}
@@ -23,6 +23,7 @@
         <a href="{{ url_for('index') }}">PDF Cleaner</a>
         <a href="{{ url_for('pdf_merge') }}">PDF Merge</a>
         <a href="{{ url_for('pdf_split') }}">PDF Splitter</a>
+        <a href="{{ url_for('pdf_redact') }}">PDF Redactor</a>
         <a href="https://sackofhacks.com/contact.html">Contact</a>
     </nav>
 </header>

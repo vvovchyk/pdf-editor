@@ -34,6 +34,9 @@ Built with **Flask**, **PyMuPDF**, **OpenCV**, and **Pillow**.
   Its interface is in `templates/pdf_merge/` and `static/pdf_merge/`.
 - `/pdf-cleaner/split/` extracts page ranges into one PDF or a ZIP containing
   one PDF per range. Its interface is in `templates/pdf_split/`.
+- `/pdf-cleaner/redact/` lets users mark areas on page previews. Its interface
+  is in `templates/pdf_redact/` and `static/pdf_redact/`; processing is in
+  `services/redaction_service.py`.
 - `templates/pdf_tools/` and `static/pdf_tools/` hold their shared layout and
   styling; `services/pdf_tools.py` implements their PDF operations. Routes are
   registered in `app.py`. Existing Cleaner processing remains in
@@ -45,9 +48,21 @@ Requests are limited to 200 MB and 100 total pages; Merge accepts at most 20
 files. Password-protected PDFs are not supported. These operations copy PDF
 pages without rendering them as images, but document-level properties such as
 bookmarks, forms, and signatures may not survive and should be checked.
-The existing `/pdf-cleaner/` proxy covers all three paths; no separate nginx
+The existing `/pdf-cleaner/` proxy covers all four paths; no separate nginx
 location is required. Integration cards, legal notices, translations and
 sitemap entries are maintained in the separate `sackofhacks` repository.
+
+Redactor renders every page, paints selected pixels black, and builds a new
+PDF exclusively from those images. Original PDF text layers, annotations,
+attachments, forms, metadata, bookmarks and signatures are not copied. This
+also means all text becomes non-selectable and quality may change. It cannot
+identify confidential content automatically: users must mark all sensitive
+areas and check every page and the downloaded result. It processes each
+request independently of the Cleaner session, with uploads up to 25 MB,
+50 pages and bounded render dimensions; password-protected PDFs are not
+supported. The browser sends the source file to the server for each preview
+and export request. The application does not persist it in the Cleaner
+database, though the web stack may use temporary files.
 
 ## Deployment
 The GitHub Actions workflow tests Python 3.10 and 3.14 for pull requests targeting

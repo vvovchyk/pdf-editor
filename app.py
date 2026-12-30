@@ -3,6 +3,7 @@ import secrets
 import io
 import math
 import hashlib
+import base64
 import re
 import smtplib
 import ssl
@@ -24,6 +25,7 @@ from services.pdf_service import (
 from services.image_service import ImageProcessor
 from services.page_store import PageStore
 from services.pdf_tools import PdfToolError, merge_pdfs, split_pdf
+from services.redaction_service import preview_page, redact_pdf
 from utils.converters import cv_to_pil, pil_to_b64, pil_to_cv
 
 MAX_HISTORY = 20
@@ -747,6 +749,32 @@ def pdf_split():
             return render_template("pdf_split/index.html", error=str(error)), 400
         return send_file(io.BytesIO(result), mimetype=mimetype, download_name=filename, as_attachment=True)
     return render_template("pdf_split/index.html")
+
+
+@app.route("/redact/")
+def pdf_redact():
+    return render_template("pdf_redact/index.html")
+
+
+@app.route("/redact/preview", methods=["POST"])
+def pdf_redact_preview():
+    page_number = request.form.get("page", "")
+    if not page_number.isascii() or not page_number.isdigit() or len(page_number) > 3:
+        return jsonify({"error": "Choose a valid page."}), 400
+    try:
+        image, count = preview_page(request.files.get("pdf"), int(page_number))
+    except PdfToolError as error:
+        return jsonify({"error": str(error)}), 400
+    return jsonify({"image": base64.b64encode(image).decode("ascii"), "pageCount": count})
+
+
+@app.route("/redact/export", methods=["POST"])
+def pdf_redact_export():
+    try:
+        result = redact_pdf(request.files.get("pdf"), request.form.get("regions", ""))
+    except PdfToolError as error:
+        return jsonify({"error": str(error)}), 400
+    return send_file(io.BytesIO(result), mimetype="application/pdf", download_name="redacted.pdf", as_attachment=True)
 
 
 @app.route("/feedback", methods=["POST"])

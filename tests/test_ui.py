@@ -140,6 +140,56 @@ def test_split_interface_downloads_selected_pages(browser, app_url):
         assert [item.get_text().strip() for item in document] == ["third", "first"]
 
 
+def test_redaction_interface_burns_marked_area_into_export(browser, app_url):
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    page.goto(f"{app_url}/redact/")
+    page.locator("#redact-file").set_input_files({
+        "name": "source.pdf", "mimeType": "application/pdf",
+        "buffer": make_labeled_pdf(["secret text"]),
+    })
+    expect(page.locator("#redact-preview")).to_be_visible()
+    overlay = page.locator("#redact-overlay")
+    bounds = overlay.bounding_box()
+    assert bounds is not None
+    page.mouse.move(bounds["x"] + bounds["width"] * .05, bounds["y"] + bounds["height"] * .04)
+    page.mouse.down()
+    page.mouse.move(bounds["x"] + bounds["width"] * .5, bounds["y"] + bounds["height"] * .15)
+    page.mouse.up()
+    with page.expect_download() as download:
+        page.locator("#redact-export").click()
+    with pymupdf.open(download.value.path()) as document:
+        assert not document[0].get_text().strip()
+        pixmap = document[0].get_pixmap(colorspace=pymupdf.csRGB)
+        assert pixmap.pixel(int(pixmap.width * .2), int(pixmap.height * .1)) == (0, 0, 0)
+
+
+def test_redaction_numeric_selection_survives_page_navigation(browser, app_url):
+    page = browser.new_page(viewport={"width": 900, "height": 900})
+    page.goto(f"{app_url}/redact/")
+    page.locator("#redact-file").set_input_files({
+        "name": "source.pdf", "mimeType": "application/pdf",
+        "buffer": make_labeled_pdf(["page one", "page two"]),
+    })
+    expect(page.locator("#redact-next")).to_be_enabled()
+    for name, value in (("left", "5"), ("top", "4"), ("width", "45"), ("height", "11")):
+        page.locator(f"#redact-{name}").fill(value)
+    page.locator("#redact-add").click()
+    page.locator("#redact-next").click()
+    expect(page.locator("#redact-page")).to_have_text("2 / 2")
+    page.locator("#redact-prev").click()
+    expect(page.locator("#redact-page")).to_have_text("1 / 2")
+    expect(page.locator(".redact-mark")).to_have_count(1)
+    with page.expect_download() as download:
+        page.locator("#redact-export").click()
+    with pymupdf.open(download.value.path()) as document:
+        assert len(document) == 2
+        assert not any(item.get_text().strip() for item in document)
+        first = document[0].get_pixmap(colorspace=pymupdf.csRGB)
+        second = document[1].get_pixmap(colorspace=pymupdf.csRGB)
+        assert first.pixel(int(first.width * .2), int(first.height * .1)) == (0, 0, 0)
+        assert second.pixel(int(second.width * .2), int(second.height * .1)) != (0, 0, 0)
+
+
 def test_area_selection_is_visible_and_can_be_cleared(browser, app_url):
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     load_pdf(page, app_url)

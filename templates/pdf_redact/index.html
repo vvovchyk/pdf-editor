@@ -1,0 +1,41 @@
+{% extends "pdf_tools/base.html" %}
+{% block title %}Redact PDF pages online{% endblock %}
+{% block description %}Mark sensitive areas on PDF pages and export a new redacted PDF.{% endblock %}
+{% block canonical %}redact{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='pdf_redact/redact.js') }}" defer></script>{% endblock %}
+{% block content %}
+<h1>Redact PDF pages</h1>
+<p>Mark sensitive areas on each page, then export a new PDF.</p>
+<p>Every page becomes an image. Searchable text, forms, bookmarks, signatures and metadata are removed.</p>
+<p>Check every page and the downloaded file carefully. Unmarked content remains visible.</p>
+<p>Files are sent to the server for processing.</p>
+<p>Up to 25 MB and 50 pages.</p>
+<p>Password-protected PDFs are not supported.</p>
+<noscript>JavaScript is required to mark and redact pages.</noscript>
+<div id="redact-tool">
+    <label>PDF file <input id="redact-file" type="file" accept="application/pdf,.pdf"></label>
+    <div class="redact-controls">
+        <button id="redact-prev" type="button" disabled>Previous page</button>
+        <span><span>Page</span> <span id="redact-page">0 / 0</span></span>
+        <button id="redact-next" type="button" disabled>Next page</button>
+    </div>
+    <p>Drag over an area to mark it. Marks are applied when you export.</p>
+    <div id="redact-preview" class="redact-preview" hidden>
+        <img id="redact-image" alt="">
+        <div id="redact-overlay" class="redact-overlay"></div>
+    </div>
+    <fieldset>
+        <legend>Or enter an area as percentages</legend>
+        <label>Left <input id="redact-left" type="number" min="0" max="100" step="any"></label>
+        <label>Top <input id="redact-top" type="number" min="0" max="100" step="any"></label>
+        <label>Width <input id="redact-width" type="number" min="0" max="100" step="any"></label>
+        <label>Height <input id="redact-height" type="number" min="0" max="100" step="any"></label>
+        <button id="redact-add" type="button" disabled>Add area</button>
+    </fieldset>
+    <div class="redact-controls">
+        <button id="redact-undo" type="button" disabled>Undo last area</button>
+        <button id="redact-export" type="button" disabled>Export redacted PDF</button>
+    </div>
+    <p id="redact-status" role="status" aria-live="polite"></p>
+</div>
+{% endblock %}

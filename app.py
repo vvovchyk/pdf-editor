@@ -23,6 +23,7 @@ from services.pdf_service import (
 )
 from services.image_service import ImageProcessor
 from services.page_store import PageStore
+from services.pdf_tools import PdfToolError, merge_pdfs, split_pdf
 from utils.converters import cv_to_pil, pil_to_b64, pil_to_cv
 
 MAX_HISTORY = 20
@@ -116,6 +117,9 @@ def handle_missing_document(error):
 
 @app.errorhandler(RequestEntityTooLarge)
 def handle_request_too_large(error):
+    if request.endpoint in ("pdf_merge", "pdf_split"):
+        template = "pdf_merge/index.html" if request.endpoint == "pdf_merge" else "pdf_split/index.html"
+        return render_template(template, error="The request exceeds the maximum allowed size."), 413
     return jsonify({"error": "The request exceeds the maximum allowed size."}), 413
 
 
@@ -719,6 +723,30 @@ def save_pdf():
 @app.route("/")
 def index():
     return render_template("index.html")
+
+
+@app.route("/merge/", methods=["GET", "POST"])
+def pdf_merge():
+    if request.method == "POST":
+        try:
+            result = merge_pdfs([item for item in request.files.getlist("pdfs") if item.filename])
+        except PdfToolError as error:
+            return render_template("pdf_merge/index.html", error=str(error)), 400
+        return send_file(io.BytesIO(result), mimetype="application/pdf", download_name="merged.pdf", as_attachment=True)
+    return render_template("pdf_merge/index.html")
+
+
+@app.route("/split/", methods=["GET", "POST"])
+def pdf_split():
+    if request.method == "POST":
+        try:
+            result, mimetype, filename = split_pdf(
+                request.files.get("pdf"), request.form.get("ranges", ""), request.form.get("output", "")
+            )
+        except PdfToolError as error:
+            return render_template("pdf_split/index.html", error=str(error)), 400
+        return send_file(io.BytesIO(result), mimetype=mimetype, download_name=filename, as_attachment=True)
+    return render_template("pdf_split/index.html")
 
 
 @app.route("/feedback", methods=["POST"])

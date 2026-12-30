@@ -27,6 +27,28 @@ Built with **Flask**, **PyMuPDF**, **OpenCV**, and **Pillow**.
 - Pillow
 - Gunicorn (VPS deployment)
 
+## PDF tools and project structure
+- `/pdf-cleaner/` is the existing Cleaner. Its interface is in
+  `templates/index.html`, `static/script.js`, and `static/style.css`.
+- `/pdf-cleaner/merge/` combines 2–20 PDFs in the displayed order.
+  Its interface is in `templates/pdf_merge/` and `static/pdf_merge/`.
+- `/pdf-cleaner/split/` extracts page ranges into one PDF or a ZIP containing
+  one PDF per range. Its interface is in `templates/pdf_split/`.
+- `templates/pdf_tools/` and `static/pdf_tools/` hold their shared layout and
+  styling; `services/pdf_tools.py` implements their PDF operations. Routes are
+  registered in `app.py`. Existing Cleaner processing remains in
+  `services/pdf_service.py` and its editor state in `services/page_store.py`.
+
+Merge and Splitter process uploads for each request independently of the
+Cleaner session, with no application-level persistent document storage.
+Requests are limited to 200 MB and 100 total pages; Merge accepts at most 20
+files. Password-protected PDFs are not supported. These operations copy PDF
+pages without rendering them as images, but document-level properties such as
+bookmarks, forms, and signatures may not survive and should be checked.
+The existing `/pdf-cleaner/` proxy covers all three paths; no separate nginx
+location is required. Integration cards, legal notices, translations and
+sitemap entries are maintained in the separate `sackofhacks` repository.
+
 ## Deployment
 The GitHub Actions workflow tests Python 3.10 and 3.14 for pull requests targeting
 `main` and pushes to `main`. A push to `main` is deployed to the VPS over SSH
@@ -74,15 +96,10 @@ submissions, validates message fields, and does not store a separate feedback
 database. The provider and recipient mailbox retain delivered messages under
 their own policies.
 
-The suite's public paths are `/`, `/pdf-cleaner/`, and `/logo-prep/`. Configure
-the new domain's DNS and HTTPS certificate, then route each path to the
-corresponding site or application. On the old `vovchak.io` domain, redirect
-requests to the matching path on `https://sackofhacks.com`, preserving query
-strings. Redirect the former `pdfcleaner.vovchak.io` host to
-`https://sackofhacks.com/pdf-cleaner/`, preserving the remaining path and
-query string. Update the Logo Print Prep deployment and the suite's privacy
-and terms pages separately; they are not served by this PDF Cleaner
-repository. Update Stripe's webhook destination directly to
+The Sack of Hacks site and its other tools are deployed separately from this
+repository and from `vovchak.io`. Keep their deployment and nginx configuration
+independent. Update the site's privacy and terms pages separately; they are not
+served by this PDF Cleaner repository. Set Stripe's webhook destination to
 `https://sackofhacks.com/pdf-cleaner/billing/webhook` rather than relying on a
 redirect, and set the PDF Cleaner service's `PUBLIC_BASE_URL` to
 `https://sackofhacks.com/pdf-cleaner`.

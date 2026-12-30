@@ -1,0 +1,24 @@
+{% extends "pdf_tools/base.html" %}
+{% block title %}Split and extract PDF pages online{% endblock %}
+{% block description %}Select PDF pages or ranges and download them together or as separate PDFs.{% endblock %}
+{% block canonical %}split{% endblock %}
+{% block content %}
+<h1>Split PDF pages</h1>
+<p>Select pages or ranges from a PDF.</p>
+{% if error %}<p class="pdf-tool-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data">
+    <label>PDF file <input type="file" name="pdf" accept="application/pdf,.pdf" required></label>
+    <label>Pages or ranges <input type="text" name="ranges" placeholder="1, 3-5" required></label>
+    <p>For example, 1, 3-5 selects page 1 and pages 3 through 5. Ranges cannot overlap.</p>
+    <fieldset>
+        <legend>Download format</legend>
+        <label><input type="radio" name="output" value="combined" checked> One PDF with selected pages</label>
+        <label><input type="radio" name="output" value="separate"> One PDF per range in a ZIP</label>
+    </fieldset>
+    <p>Up to 100 pages and 200 MB per request.</p>
+    <p>Files are sent to the server for processing.</p>
+    <p>Password-protected PDFs are not supported.</p>
+    <p>Bookmarks, forms and signatures may not be preserved. Check your result before sharing.</p>
+    <button type="submit">Split PDF</button>
+</form>
+{% endblock %}

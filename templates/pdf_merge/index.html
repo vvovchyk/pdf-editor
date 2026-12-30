@@ -1,0 +1,22 @@
+{% extends "pdf_tools/base.html" %}
+{% block title %}Merge PDF files online{% endblock %}
+{% block description %}Combine PDF files in your chosen order with PDF Merge.{% endblock %}
+{% block canonical %}merge{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='pdf_merge/merge.js') }}" defer></script>{% endblock %}
+{% block content %}
+<h1>Merge PDF files</h1>
+<p>Combine PDF files in your chosen order.</p>
+{% if error %}<p class="pdf-tool-error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data">
+    <div id="pdf-files">
+        <div class="pdf-file"><label>PDF file <input type="file" name="pdfs" accept="application/pdf,.pdf" required></label></div>
+        <div class="pdf-file"><label>PDF file <input type="file" name="pdfs" accept="application/pdf,.pdf" required></label></div>
+    </div>
+    <button id="add-pdf" type="button" hidden>Add another PDF</button>
+    <p>Files are combined from top to bottom. Up to 20 files, 100 pages and 200 MB per request.</p>
+    <p>Files are sent to the server for processing.</p>
+    <p>Password-protected PDFs are not supported.</p>
+    <p>Bookmarks, forms and signatures may not be preserved. Check your result before sharing.</p>
+    <button type="submit">Merge PDFs</button>
+</form>
+{% endblock %}

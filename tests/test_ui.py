@@ -107,6 +107,39 @@ def test_editor_links_to_pdf_cleaning_guide():
     assert b'href="https://sackofhacks.com/blog/clean-up-scanned-pdf/"' in response.data
 
 
+def test_merge_interface_reorders_files_before_download(browser, app_url):
+    page = browser.new_page()
+    page.goto(f"{app_url}/merge/")
+    inputs = page.locator('input[name="pdfs"]')
+    inputs.nth(0).set_input_files({
+        "name": "first.pdf", "mimeType": "application/pdf",
+        "buffer": make_labeled_pdf(["first"]),
+    })
+    inputs.nth(1).set_input_files({
+        "name": "second.pdf", "mimeType": "application/pdf",
+        "buffer": make_labeled_pdf(["second"]),
+    })
+    page.get_by_role("button", name="Move up").nth(1).click()
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Merge PDFs", exact=True).click()
+    with pymupdf.open(download.value.path()) as document:
+        assert [item.get_text().strip() for item in document] == ["second", "first"]
+
+
+def test_split_interface_downloads_selected_pages(browser, app_url):
+    page = browser.new_page()
+    page.goto(f"{app_url}/split/")
+    page.locator('input[name="pdf"]').set_input_files({
+        "name": "source.pdf", "mimeType": "application/pdf",
+        "buffer": make_labeled_pdf(["first", "second", "third"]),
+    })
+    page.locator('input[name="ranges"]').fill("3, 1")
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Split PDF", exact=True).click()
+    with pymupdf.open(download.value.path()) as document:
+        assert [item.get_text().strip() for item in document] == ["third", "first"]
+
+
 def test_area_selection_is_visible_and_can_be_cleared(browser, app_url):
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     load_pdf(page, app_url)

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" data-app-base="{{ request.script_root }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% block description %}{% endblock %}">
+    <title>{% block title %}{% endblock %} | Sack of Hacks</title>
+    <link rel="canonical" href="https://sackofhacks.com/pdf-cleaner/{% block canonical %}{% endblock %}/">
+    <link rel="icon" href="https://sackofhacks.com/favicon.png?v=6" type="image/png">
+    <link rel="stylesheet" href="https://sackofhacks.com/static/site.css?v=18">
+    <link rel="stylesheet" href="{{ url_for('static', filename='pdf_tools/style.css') }}">
+    {% for language in ('de', 'es', 'fr', 'it', 'pl', 'nb', 'uk') %}
+    <script src="https://sackofhacks.com/static/{{ language }}.js?v=11" defer></script>
+    {% endfor %}
+    <script src="https://sackofhacks.com/static/i18n.js?v=9" defer></script>
+    {% block scripts %}{% endblock %}
+</head>
+<body class="legal-body">
+<header class="topbar">
+    <a class="brand" href="https://sackofhacks.com/"><span class="brand-copy"><strong>Sack of Hacks</strong><small>Useful little internet tools</small></span></a>
+    <nav class="top-links" aria-label="Site navigation">
+        <a href="https://sackofhacks.com/">All tools</a>
+        <a href="{{ url_for('index') }}">PDF Cleaner</a>
+        <a href="{{ url_for('pdf_merge') }}">PDF Merge</a>
+        <a href="{{ url_for('pdf_split') }}">PDF Splitter</a>
+        <a href="https://sackofhacks.com/contact.html">Contact</a>
+    </nav>
+</header>
+<main class="pdf-tool">
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>
